@@ -4,7 +4,7 @@
 insert into auth.users values
   ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-000000000001'),
   ('00000000-0000-0000-0000-000000000002'), ('00000000-0000-0000-0000-000000000003'),
-  ('00000000-0000-0000-0000-000000000004');
+  ('00000000-0000-0000-0000-000000000004'), ('00000000-0000-0000-0000-00000000000b');
 
 create or replace function pg_temp.as_user(p_id text, p_anon boolean) returns void language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', p_id, 'is_anonymous', p_anon)::text, false); $$;
@@ -172,5 +172,23 @@ begin
   v_quiz := public.duplicate_quiz(v_quiz, 'Kopie');
   assert (select count(*) from questions q join themes t on t.id = q.theme_id where t.quiz_id = v_quiz) = 3, 'duplicate copies questions';
   assert (select title from quizzes where id = v_quiz) = 'Kopie', 'copy title';
+  -- A second quizmaster sees and can run the same quizzes and sessions.
+  perform pg_temp.as_user('00000000-0000-0000-0000-00000000000b', false);
+  assert (select count(*) from quizzes where id = v_quiz) = 1, 'second quizmaster sees quiz';
+  update questions set prompt = 'Aangepast door B'
+    where theme_id = (select id from themes where quiz_id = v_quiz order by position limit 1)
+      and position = (select min(position) from questions q2 where q2.theme_id = questions.theme_id);
+  assert exists (select 1 from questions q join themes t on t.id = q.theme_id where t.quiz_id = v_quiz and q.prompt = 'Aangepast door B'), 'second quizmaster edits quiz';
+  v_session := public.create_session(v_quiz);
+  perform pg_temp.as_user('00000000-0000-0000-0000-00000000000a', false);
+  v_state := public.get_host_state(v_session);
+  perform public.host_action(v_session, 'start');
+  assert (select phase from game_sessions where id = v_session) = 'theme_intro', 'first quizmaster runs session of second';
+  assert (select count(*) from game_sessions where id = v_session) = 1, 'first quizmaster sees session';
+  -- Players still cannot see quizzes.
+  perform pg_temp.as_user('00000000-0000-0000-0000-000000000002', true);
+  assert (select count(*) from quizzes) = 0, 'players see no quizzes';
+  begin perform public.get_host_state(v_session); v_err := 'no error'; exception when others then v_err := sqlerrm; end;
+  assert v_err <> 'no error', 'player cannot read host state';
   raise notice 'ALL GAME FLOW TESTS PASSED';
 end $$;
