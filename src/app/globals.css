@@ -1,26 +1,119 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-night: #0a1428;
+  --color-night-2: #101e3c;
+  --color-pine: #0e3a2c;
+  --color-pine-2: #15513d;
+  --color-gold: #d9b45a;
+  --color-gold-2: #f1d78f;
+  --color-berry: #b3263a;
+  --color-berry-2: #d9455a;
+  --color-ice: #8fc3e8;
+  --color-cream: #f6efe2;
+  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --animate-twinkle: twinkle 3s ease-in-out infinite;
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  --animate-glow: glow 2.4s ease-in-out infinite;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+@keyframes twinkle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(217 180 90 / 0.0), 0 0 40px rgb(217 180 90 / 0.25); }
+  50% { box-shadow: 0 0 0 6px rgb(217 180 90 / 0.15), 0 0 60px rgb(217 180 90 / 0.45); }
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html, body {
+  min-height: 100%;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  color: var(--color-cream);
+  font-family: var(--font-sans);
+  background:
+    radial-gradient(1200px 700px at 10% -10%, rgb(21 81 61 / 0.55), transparent 60%),
+    radial-gradient(1000px 800px at 110% 10%, rgb(16 30 60 / 0.9), transparent 60%),
+    radial-gradient(900px 600px at 50% 120%, rgb(179 38 58 / 0.18), transparent 60%),
+    var(--color-night);
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+}
+
+.gold-text {
+  background: linear-gradient(180deg, #f8e7b4 0%, #d9b45a 55%, #a8812f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass {
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03));
+  border: 1px solid rgb(255 255 255 / 0.1);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 0.9rem;
+  padding: 0.7rem 1.2rem;
+  font-weight: 600;
+  transition: transform 0.12s ease, background-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn-gold { background: linear-gradient(180deg, #f1d78f, #c9a046); color: #1d1606; box-shadow: 0 6px 24px rgb(217 180 90 / 0.25); }
+.btn-gold:hover:not(:disabled) { box-shadow: 0 8px 30px rgb(217 180 90 / 0.4); }
+.btn-berry { background: linear-gradient(180deg, #d9455a, #a11f33); color: white; }
+.btn-pine { background: linear-gradient(180deg, #1d6a50, #0e3a2c); color: white; border: 1px solid rgb(255 255 255 / 0.1); }
+.btn-ghost { background: rgb(255 255 255 / 0.06); border: 1px solid rgb(255 255 255 / 0.12); color: var(--color-cream); }
+.btn-ghost:hover:not(:disabled) { background: rgb(255 255 255 / 0.12); }
+
+.input {
+  width: 100%;
+  border-radius: 0.8rem;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid rgb(255 255 255 / 0.14);
+  padding: 0.65rem 0.9rem;
+  color: var(--color-cream);
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+.input:focus { border-color: var(--color-gold); background: rgb(255 255 255 / 0.09); }
+.input::placeholder { color: rgb(246 239 226 / 0.4); }
+select.input option { background: var(--color-night-2); }
+
+.label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgb(246 239 226 / 0.7);
+  margin-bottom: 0.35rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
