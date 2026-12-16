@@ -16,6 +16,4 @@ create table storage.objects (id uuid primary key default gen_random_uuid(), buc
 create or replace function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
 create publication supabase_realtime;
 grant usage on schema public, auth to authenticated, anon;
-grant all on all tables in schema public to authenticated;
-alter default privileges in schema public grant all on tables to authenticated;
 grant execute on all functions in schema auth to authenticated;
