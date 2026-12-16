@@ -203,7 +203,8 @@ function Controls({ state, busy, act }: { state: HostState; busy: boolean; act: 
           Tussenstand tonen
         </button>
         <select
-          className="input w-auto py-2"
+          className="input py-2"
+          style={{ width: "auto" }}
           value=""
           disabled={busy}
           onChange={(e) => e.target.value && act("goto_theme", { theme_index: Number(e.target.value) })}

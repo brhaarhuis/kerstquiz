@@ -91,8 +91,8 @@ async function waitForPhase(phase, since, label) {
     }
     await sleep(50);
   }
-  const missing = players.filter((p) => !p.seen.find((s) => s.phase === phase && s.at >= since)).length;
-  check(false, `${label}: ${missing} telefoons kregen geen realtime-seintje binnen 10 s`);
+  const missing = players.filter((p) => !p.seen.find((s) => s.phase === phase && s.at >= since));
+  check(false, `${label}: ${missing.length} telefoons kregen geen realtime-seintje binnen 10 s (wel gezien: ${missing.map((p) => p.seen.map((s) => s.phase).join("/") || "niets").join(", ")})`);
 }
 
 // --- Question 1: multiple choice, everybody answers at once ---------------------------
@@ -117,7 +117,8 @@ hs = must(await host.rpc("get_host_state", { p_session: sessionId }), "host stat
 const right = hs.players.filter((p) => p.score >= 1000).length;
 check(right === expectedRight, `${right} spelers kregen punten (verwacht ${expectedRight})`);
 check(hs.players.every((p) => p.score === 0 || (p.score >= 1000 && p.score <= 1500)), "punten tussen 1000 en 1500 inclusief snelheidsbonus");
-const mine = await players[1].sb.rpc("get_player_state", { p_session: sessionId });
+const winnerPhone = players.find((p) => choose(p.i) === 1);
+const mine = await winnerPhone.sb.rpc("get_player_state", { p_session: sessionId });
 check(mine.data.reveal?.is_correct === true && mine.data.reveal.points >= 1000, "speler ziet eigen punten na onthulling");
 
 // --- Question 2: open question --------------------------------------------------------

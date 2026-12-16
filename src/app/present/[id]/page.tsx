@@ -34,7 +34,7 @@ function Presentation() {
       <FairyLights count={32} />
       {!isFull ? (
         <button
-          className="btn btn-ghost absolute right-4 top-12 z-30 text-sm"
+          className="btn btn-ghost absolute bottom-4 right-4 z-30 text-xs opacity-40 hover:opacity-100"
           onClick={() => document.documentElement.requestFullscreen?.()}
         >
           Volledig scherm
@@ -169,8 +169,11 @@ function QuestionScene({ state, offset }: { state: HostState; offset: number }) 
   return (
     <div className="flex h-full flex-col">
       <ProgressBar state={state} />
-      <div className="mt-[3vh] flex items-start gap-[3vh]">
-        <h1 key={q.id} className="flex-1 font-display text-[5.2vh] font-medium leading-tight animate-rise">
+      <div className={`flex items-start gap-[3vh] ${hasMedia ? "mt-[3vh]" : "mt-[3vh] min-h-0 flex-1 items-center"}`}>
+        <h1
+          key={q.id}
+          className={`flex-1 font-display font-medium leading-tight animate-rise ${hasMedia ? "text-[5.2vh]" : "text-[7vh] text-center"}`}
+        >
           {q.prompt}
         </h1>
         <div className="flex flex-col items-center gap-2">
@@ -180,7 +183,7 @@ function QuestionScene({ state, offset }: { state: HostState; offset: number }) 
           </span>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 items-center justify-center py-[2.5vh]">
+      <div className={`flex min-h-0 items-center justify-center py-[2.5vh] ${hasMedia ? "flex-1" : ""}`}>
         {hasMedia ? (
           <div className="flex h-full max-h-full w-full items-center justify-center">
             <MediaView type={q.media_type} url={q.media_url} className="max-h-[42vh]" />
@@ -305,15 +308,20 @@ function Leaderboard({ state }: { state: HostState }) {
         </p>
         <h1 className="font-display text-[6vh] font-semibold">{state.themes[state.session.theme_index]?.title}</h1>
       </div>
-      <div className="mt-[2vh] grid min-h-0 flex-1 grid-cols-[1.1fr_1fr] items-end gap-[4vh]">
-        <div className="pb-[2vh]">
+      {ranked.length > 3 ? (
+        <div className="mt-[2vh] grid min-h-0 flex-1 grid-cols-[1.1fr_1fr] items-end gap-[4vh]">
+          <div className="pb-[2vh]">
+            <Podium players={ranked} />
+          </div>
+          <div className="max-h-full self-center overflow-hidden">
+            <RankingList players={ranked} previous={state.session.board_previous} start={3} limit={9} />
+          </div>
+        </div>
+      ) : (
+        <div className="flex flex-1 items-end justify-center pb-[2vh]">
           <Podium players={ranked} />
         </div>
-        <div className="max-h-full overflow-hidden self-center">
-          <RankingList players={ranked} previous={state.session.board_previous} start={3} limit={9} />
-          {ranked.length <= 3 ? <p className="text-center text-cream/50">Alle spelers staan op het podium!</p> : null}
-        </div>
-      </div>
+      )}
     </div>
   );
 }

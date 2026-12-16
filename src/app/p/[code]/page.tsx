@@ -323,8 +323,8 @@ function QuestionScreen({ state, offset, onAnswered }: { state: PlayerState; off
                   isChosen ? `ring-4 ${TILE_STYLES[i].ring} scale-[1.02]` : ""
                 } ${dimmed && !isChosen ? "opacity-35" : ""} active:scale-95`}
               >
-                <TileShape index={i} className="h-6 w-6" />
-                <span className="leading-tight">{option}</span>
+                <TileShape index={i} className="h-7 w-7" />
+                <span className="text-xl leading-tight">{option}</span>
               </button>
             );
           })}
