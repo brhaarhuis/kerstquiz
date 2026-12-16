@@ -33,6 +33,8 @@ function Dashboard() {
   }, []);
 
   useEffect(() => {
+    // Fetch on mount; state is only set after the request finishes.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     void load();
   }, [load]);
 

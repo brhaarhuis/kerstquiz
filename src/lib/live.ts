@@ -23,12 +23,17 @@ export function useLiveState<T>(load: () => Promise<T>, options: LiveOptions) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<unknown>(null);
   const [connected, setConnected] = useState(false);
+  const [offset, setOffset] = useState(0);
   const loadRef = useRef(load);
-  loadRef.current = load;
+  useEffect(() => {
+    loadRef.current = load;
+  }, [load]);
   const inFlight = useRef(false);
   const again = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  // Refs coordinate overlapping reloads; the callback itself stays stable.
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const refresh = useCallback(async () => {
     if (inFlight.current) {
       again.current = true;
@@ -36,7 +41,15 @@ export function useLiveState<T>(load: () => Promise<T>, options: LiveOptions) {
     }
     inFlight.current = true;
     try {
+      const sentAt = Date.now();
       const result = await loadRef.current();
+      const receivedAt = Date.now();
+      const serverNow = (result as { server_now?: string } | null)?.server_now;
+      if (serverNow) {
+        // Difference between the server clock and this device, so timers match on every screen.
+        const measured = new Date(serverNow).getTime() - (sentAt + receivedAt) / 2;
+        setOffset((previous) => (Math.abs(measured - previous) > 1500 ? measured : Math.round((previous * 3 + measured) / 4)));
+      }
       setData(result);
       setError(null);
     } catch (e) {
@@ -94,19 +107,7 @@ export function useLiveState<T>(load: () => Promise<T>, options: LiveOptions) {
     };
   }, [channel, tablesKey, pollMs, enabled, refresh, scheduleRefresh]);
 
-  return { data, error, connected, refresh };
-}
-
-/** Difference between server clock and this device, so timers match on every screen. */
-export function useServerOffset(serverNow: string | undefined) {
-  const [offset, setOffset] = useState(0);
-  useEffect(() => {
-    if (!serverNow) return;
-    const measured = new Date(serverNow).getTime() - Date.now();
-    // Keep the smallest correction seen recently to ignore slow responses.
-    setOffset((previous) => (Math.abs(measured - previous) > 1500 ? measured : Math.round((previous * 3 + measured) / 4)));
-  }, [serverNow]);
-  return offset;
+  return { data, error, connected, refresh, offset };
 }
 
 /** Milliseconds left until `deadline`, updated a few times per second. */

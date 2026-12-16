@@ -6,7 +6,7 @@ import { Brand, Snow } from "@/components/Decorations";
 import { formatPoints, useConfetti } from "@/components/Standings";
 import { TILE_STYLES, TileShape } from "@/components/Tiles";
 import { TimerRing } from "@/components/TimerRing";
-import { useCountdown, useLiveState, useServerOffset } from "@/lib/live";
+import { useCountdown, useLiveState } from "@/lib/live";
 import { ensurePlayerAuth, errorText, supabase } from "@/lib/supabase";
 import type { PlayerState } from "@/lib/types";
 
@@ -129,20 +129,16 @@ function Game({ sessionId, code }: { sessionId: string; code: string }) {
     if (error) throw error;
     return data as PlayerState;
   }, [sessionId]);
-  const [playerId, setPlayerId] = useState<string | null>(null);
+  // Row level security only lets a phone see its own player row.
   const tables = [
     { table: "game_sessions", filter: `id=eq.${sessionId}` },
-    ...(playerId ? [{ table: "players", filter: `id=eq.${playerId}` }] : []),
+    { table: "players", filter: `session_id=eq.${sessionId}` },
   ];
-  const { data: state, error, connected, refresh } = useLiveState(load, {
+  const { data: state, error, connected, refresh, offset } = useLiveState(load, {
     channel: `player-${sessionId}`,
     tables,
     pollMs: 3000,
   });
-  useEffect(() => {
-    if (state?.player.id) setPlayerId(state.player.id);
-  }, [state?.player.id]);
-  const offset = useServerOffset(state?.server_now);
 
   if (!state) {
     return (

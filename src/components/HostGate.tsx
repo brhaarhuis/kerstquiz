@@ -8,13 +8,10 @@ import { Brand, Snow } from "./Decorations";
 
 /** Shows a login form until the quizmaster is signed in, then renders the page. */
 export function HostGate({ children }: { children: (session: Session) => React.ReactNode }) {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [session, setSession] = useState<Session | null | undefined>(() => (isConfigured() ? undefined : null));
 
   useEffect(() => {
-    if (!isConfigured()) {
-      setSession(null);
-      return;
-    }
+    if (!isConfigured()) return;
     const sb = supabase();
     sb.auth.getSession().then(({ data }) => setSession(data.session));
     const { data } = sb.auth.onAuthStateChange((_event, s) => setSession(s));
