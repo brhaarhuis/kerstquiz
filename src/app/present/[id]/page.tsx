@@ -169,7 +169,7 @@ function QuestionScene({ state, offset }: { state: HostState; offset: number }) 
   return (
     <div className="flex h-full flex-col">
       <ProgressBar state={state} />
-      <div className={`flex items-start gap-[3vh] ${hasMedia ? "mt-[3vh]" : "mt-[3vh] min-h-0 flex-1 items-center"}`}>
+      <div className={`mt-[3vh] flex gap-[3vh] ${hasMedia ? "items-start" : "min-h-0 flex-1 items-center"}`}>
         <h1
           key={q.id}
           className={`flex-1 font-display font-medium leading-tight animate-rise ${hasMedia ? "text-[5.2vh]" : "text-[7vh] text-center"}`}
